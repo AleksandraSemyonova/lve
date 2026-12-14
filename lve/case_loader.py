@@ -7,7 +7,7 @@ import json
 
 
 # Псевдоконстанты
-CASES_PATH = "tests/test_cases.json"
+CASES_PATH = __file__[:__file__.rfind('lve')] + 'tests/test_cases.json'
 PARAM_KEYS = ['alpha', 'beta', 'delta', 'gamma', 'x0', 'y0', 't_max', 'dt']
 
 
