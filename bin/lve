@@ -120,7 +120,7 @@ def run_all_cases(show_on_screen=True):
             results.append(result)
 
     if results:
-        lve.plot_multiple_cases(results, save_path=None, show_plot=True)
+        lve.plot_multiple_cases(results, save_path=None, show_plot=show_on_screen)
 
 
 def interactive_mode():
@@ -197,8 +197,6 @@ if __name__ == '__main__':
                         help='Интерактивный режим')
     parser.add_argument('--no-show', action='store_true',
                         help='Не показывать графики на экране')
-    parser.add_argument('--show-all', action='store_true',
-                        help='Показывать все графики на экране')
 
     args = parser.parse_args()
 
@@ -209,7 +207,8 @@ if __name__ == '__main__':
         print("[КРИТИЧЕСКАЯ ОШИБКА]", e)
         exit(1)
 
-    show_on_screen = args.show_all and not args.no_show
+    # Графики показываются по умолчанию, --no-show отключает
+    show_on_screen = not args.no_show
 
     # Режим: показать список случаев
     if args.list_cases:
