@@ -197,7 +197,8 @@ if __name__ == '__main__':
                         help='Интерактивный режим')
     parser.add_argument('--no-show', action='store_true',
                         help='Не показывать графики на экране')
-
+    parser.add_argument('--input', type=str, default=None,
+                        help='Путь к JSON-файлу со случаями (опционально)')
     args = parser.parse_args()
 
     try:
