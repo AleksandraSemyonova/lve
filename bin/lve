@@ -10,18 +10,22 @@ import lve
 
 def print_banner():
     """Выводит баннер программы."""
+    print()
+    print("+" + lve.SEPARATOR_LONG + "+")
     print("|     КУРСОВАЯ РАБОТА: МОДЕЛЬ ЛОТКИ-ВОЛЬТЕРРА            |")
     print("|     Студент Семенова Александра                        |")
-    
+    print("+" + lve.SEPARATOR_LONG + "+")
+    print()
+
 
 def print_params(params):
     """Выводит параметры модели."""
     print()
     print("НАЧАЛЬНЫЕ УСЛОВИЯ:")
-    print("α=%.2f, β=%.2f, δ=%.3f, γ=%.2f" % (
+    print("  α=%.2f, β=%.2f, δ=%.3f, γ=%.2f" % (
         params['alpha'], params['beta'], params['delta'], params['gamma']
     ))
-    print("x₀=%.1f, y₀=%.1f, t_max=%.1f, dt=%.3f" % (
+    print("  x₀=%.1f, y₀=%.1f, t_max=%.1f, dt=%.3f" % (
         params['x0'], params['y0'], params['t_max'], params['dt']
     ))
 
@@ -38,20 +42,20 @@ def print_analysis(params):
 
     for i, eq in enumerate(equilibria, 1):
         x_eq, y_eq = eq
-        print("%d. (%.4f, %.4f)" % (i, x_eq, y_eq))
+        print("  %d. (%.4f, %.4f)" % (i, x_eq, y_eq))
 
     print(lve.SEPARATOR_SHORT)
 
 
-def run_single_case(case, output_dir, index=0, show_on_screen=True):
+def run_single_case(case, index=0, show_on_screen=True):
     """Запускает один случай."""
     name = case.get('name', 'Case_%d' % index)
     params = case['params']
 
     print()
     print(lve.SEPARATOR_HASH)
-    print("СЛУЧАЙ:", name)
-    print("Описание:", case.get('description', 'N/A'))
+    print("# СЛУЧАЙ:", name)
+    print("# Описание:", case.get('description', 'N/A'))
     print(lve.SEPARATOR_HASH)
 
     try:
@@ -74,13 +78,9 @@ def run_single_case(case, output_dir, index=0, show_on_screen=True):
         t_max=validated_params['t_max'],
         dt=validated_params['dt']
     )
-    print("Получено %d точек интегрирования." % len(t))
+    print("  Получено %d точек интегрирования." % len(t))
 
     print_analysis(validated_params)
-
-    safe_name = "".join(c if c.isalnum() or c in ('_', '-') else '_' for c in name)
-    dynamics_path = output_dir + "/dynamics_" + safe_name + ".png"
-    phase_path = output_dir + "/phase_" + safe_name + ".png"
 
     equilibria = lve.find_equilibrium_points(
         validated_params['alpha'], validated_params['beta'],
@@ -90,7 +90,7 @@ def run_single_case(case, output_dir, index=0, show_on_screen=True):
     lve.plot_population_dynamics(
         t, x, y,
         title="Динамика популяций: " + name,
-        save_path=dynamics_path,
+        save_path=None,
         show_plot=show_on_screen
     )
 
@@ -98,14 +98,14 @@ def run_single_case(case, output_dir, index=0, show_on_screen=True):
         x, y,
         equilibrium_points=equilibria,
         title="Фазовый портрет: " + name,
-        save_path=phase_path,
+        save_path=None,
         show_plot=show_on_screen
     )
 
     return (name, t, x, y)
 
 
-def run_all_cases(output_dir, show_on_screen=True):
+def run_all_cases(show_on_screen=True):
     """Запускает все случаи."""
     cases = lve.get_all_cases()
     print()
@@ -114,44 +114,40 @@ def run_all_cases(output_dir, show_on_screen=True):
 
     results = []
     for i, case in enumerate(cases):
-        result = run_single_case(case, output_dir, index=i,
+        result = run_single_case(case, index=i,
                                  show_on_screen=show_on_screen)
         if result:
             results.append(result)
 
     if results:
-        comparison_path = output_dir + "/comparison_all_cases.png"
-        lve.plot_multiple_cases(results, save_path=comparison_path, show_plot=True)
-        print()
-        print("Сравнительный график сохранён:", comparison_path)
+        lve.plot_multiple_cases(results, save_path=None, show_plot=True)
 
 
-def interactive_mode(output_dir):
+def interactive_mode():
     """Интерактивный режим."""
     print()
     print("=== ИНТЕРАКТИВНЫЙ РЕЖИМ ===")
     print()
     print("Введите параметры модели.")
-    print("В скобках указан допустимый диапазон, в [] — значение по умолчанию.")
     print("Нажмите Enter, чтобы оставить значение по умолчанию.")
     print()
 
     defaults = lve.get_default_params()
 
     param_info = [
-        ('alpha', 'α (скорость роста жертв)', '> 0', defaults['alpha']),
-        ('beta',  'β (скорость поедания жертв)', '> 0', defaults['beta']),
-        ('delta', 'δ (эффективность хищничества)', '> 0', defaults['delta']),
-        ('gamma', 'γ (смертность хищников)', '> 0', defaults['gamma']),
-        ('x0',    'x₀ (начальная популяция жертв)', '>= 0', defaults['x0']),
-        ('y0',    'y₀ (начальная популяция хищников)', '>= 0 (не оба нуля)', defaults['y0']),
-        ('t_max', 't_max (время моделирования)', '> 0', defaults['t_max']),
-        ('dt',    'dt (шаг интегрирования)', '> 0 и < t_max', defaults['dt']),
+        ('alpha', 'α (скорость роста жертв)', defaults['alpha']),
+        ('beta',  'β (скорость поедания жертв)', defaults['beta']),
+        ('delta', 'δ (эффективность хищничества)', defaults['delta']),
+        ('gamma', 'γ (смертность хищников)', defaults['gamma']),
+        ('x0',    'x₀ (начальная популяция жертв)', defaults['x0']),
+        ('y0',    'y₀ (начальная популяция хищников)', defaults['y0']),
+        ('t_max', 't_max (время моделирования)', defaults['t_max']),
+        ('dt',    'dt (шаг интегрирования)', defaults['dt']),
     ]
 
     user_params = {}
-    for key, prompt, range_hint, default in param_info:
-        raw = input("  %s (%s) [%s]: " % (prompt, range_hint, default)).strip()
+    for key, prompt, default in param_info:
+        raw = input("  %s [%s]: " % (prompt, default)).strip()
         user_params[key] = default if raw == '' else raw
 
     case = {
@@ -160,7 +156,7 @@ def interactive_mode(output_dir):
         'params': user_params
     }
 
-    run_single_case(case, output_dir, index=lve.USER_CASE_INDEX, show_on_screen=True)
+    run_single_case(case, index=lve.USER_CASE_INDEX, show_on_screen=True)
 
 
 def load_case_from_file(file_path):
@@ -199,8 +195,6 @@ if __name__ == '__main__':
                         help='Показать список случаев')
     parser.add_argument('--interactive', '-i', action='store_true',
                         help='Интерактивный режим')
-    parser.add_argument('--output', '-o', type=str, default='output',
-                        help='Директория для графиков')
     parser.add_argument('--no-show', action='store_true',
                         help='Не показывать графики на экране')
     parser.add_argument('--show-all', action='store_true',
@@ -214,9 +208,6 @@ if __name__ == '__main__':
         print()
         print("[КРИТИЧЕСКАЯ ОШИБКА]", e)
         exit(1)
-
-    output_dir = args.output
-    print("Директория для результатов:", output_dir)
 
     show_on_screen = args.show_all and not args.no_show
 
@@ -233,9 +224,7 @@ if __name__ == '__main__':
 
     # Режим: интерактивный ввод
     if args.interactive:
-        interactive_mode(output_dir)
-        print()
-        print("Готово! Результаты в:", output_dir)
+        interactive_mode()
         exit(0)
 
     # Режим: конкретный случай по индексу
@@ -243,7 +232,7 @@ if __name__ == '__main__':
         cases = lve.get_all_cases()
         if 0 <= args.case < len(cases):
             case = cases[args.case]
-            run_single_case(case, output_dir, index=args.case,
+            run_single_case(case, index=args.case,
                             show_on_screen=show_on_screen)
         else:
             print("[ОШИБКА] Индекс %d вне диапазона [0, %d]" % (
@@ -255,7 +244,7 @@ if __name__ == '__main__':
     if args.case_name:
         try:
             case = lve.get_case_by_name(args.case_name)
-            run_single_case(case, output_dir, index=0,
+            run_single_case(case, index=0,
                             show_on_screen=show_on_screen)
         except KeyError as e:
             print("[ОШИБКА]", e)
@@ -266,7 +255,7 @@ if __name__ == '__main__':
     if args.input_file:
         try:
             case = load_case_from_file(args.input_file)
-            run_single_case(case, output_dir, index=lve.USER_CASE_INDEX,
+            run_single_case(case, index=lve.USER_CASE_INDEX,
                             show_on_screen=show_on_screen)
         except (FileNotFoundError, ValueError, json.JSONDecodeError) as e:
             print("[ОШИБКА]", e)
@@ -274,12 +263,10 @@ if __name__ == '__main__':
         exit(0)
 
     # Режим по умолчанию: запустить все случаи
-    run_all_cases(output_dir, show_on_screen=show_on_screen)
+    run_all_cases(show_on_screen=show_on_screen)
 
     print()
     print(lve.SEPARATOR_LONG)
     print("МОДЕЛИРОВАНИЕ ЗАВЕРШЕНО!")
-    print("Все графики сохранены в:", output_dir)
     print(lve.SEPARATOR_LONG)
-
 
