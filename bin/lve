@@ -175,6 +175,26 @@ def load_cases_from_file(file_path):
     return [data]
 
 
+def print_welcome(cases):
+    """Выводит приветствие со списком случаев и подсказкой по командам."""
+    print()
+    print("ДОСТУПНЫЕ СЛУЧАИ (%d шт.):" % len(cases))
+    print(lve.SEPARATOR_SHORT)
+    for i, c in enumerate(cases):
+        print("  [%d] %s" % (i, c['name']))
+        print("      %s" % c['description'])
+
+    print()
+    print("ПОДСКАЗКА:")
+    print("  lve --case N       — запустить случай N")
+    print("  lve --list-cases   — показать список случаев")
+    print("  lve --interactive  — интерактивный режим")
+    print("  lve --input FILE   — загрузить случаи из JSON-файла")
+    print("  lve --no-show      — без графиков (только текст)")
+    print("  lve --help         — полная справка")
+    print()
+
+
 if __name__ == '__main__':
     print_banner()
 
@@ -253,21 +273,42 @@ if __name__ == '__main__':
     if json_path is not None:
         try:
             cases = load_cases_from_file(json_path)
-            print()
+            print_welcome(cases)
             print("Загружено %d случаев из файла: %s" % (len(cases), json_path))
-            for i, case in enumerate(cases):
-                run_single_case(case, index=i,
-                                show_on_screen=show_on_screen)
+            print()
+            try:
+                answer = input("Запустить все случаи? [Y/n]: ").strip().lower()
+            except (EOFError, KeyboardInterrupt):
+                answer = 'y'
+
+            if answer in ('', 'y', 'yes', 'да'):
+                for i, case in enumerate(cases):
+                    run_single_case(case, index=i,
+                                    show_on_screen=show_on_screen)
+            else:
+                print("Запуск отменён.")
         except (FileNotFoundError, ValueError, json.JSONDecodeError) as e:
             print("[ОШИБКА]", e)
             exit(1)
         exit(0)
 
-    # Режим по умолчанию: запустить все встроенные случаи
-    run_all_cases(json_path=None, show_on_screen=show_on_screen)
+    # Режим по умолчанию: приветствие и запуск всех встроенных случаев
+    cases = lve.get_all_cases(json_path=None)
+    print_welcome(cases)
 
-    print()
-    print(lve.SEPARATOR_LONG)
-    print("МОДЕЛИРОВАНИЕ ЗАВЕРШЕНО!")
-    print(lve.SEPARATOR_LONG)
+    try:
+        answer = input("Запустить все случаи? [Y/n]: ").strip().lower()
+    except (EOFError, KeyboardInterrupt):
+        answer = 'y'
+
+    if answer in ('', 'y', 'yes', 'да'):
+        run_all_cases(json_path=None, show_on_screen=show_on_screen)
+        print()
+        print(lve.SEPARATOR_LONG)
+        print("МОДЕЛИРОВАНИЕ ЗАВЕРШЕНО!")
+        print(lve.SEPARATOR_LONG)
+    else:
+        print("Запуск отменён. Используйте --help для справки.")
+
+    exit(0)
 
