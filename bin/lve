@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """
 Скрипт запуска модели Лотки-Вольтерра.
+Команда: lve
 """
 
 import argparse
@@ -105,9 +106,9 @@ def run_single_case(case, index=0, show_on_screen=True):
     return (name, t, x, y)
 
 
-def run_all_cases(show_on_screen=True):
-    """Запускает все случаи."""
-    cases = lve.get_all_cases()
+def run_all_cases(json_path=None, show_on_screen=True):
+    """Запускает все случаи из встроенного списка или из JSON-файла."""
+    cases = lve.get_all_cases(json_path)
     print()
     print("Запуск %d случаев..." % len(cases))
     print()
@@ -159,24 +160,19 @@ def interactive_mode():
     run_single_case(case, index=lve.USER_CASE_INDEX, show_on_screen=True)
 
 
-def load_case_from_file(file_path):
-    """Читает параметры случая из JSON-файла."""
+def load_cases_from_file(file_path):
+    """
+    Читает список случаев из JSON-файла.
+    Поддерживает как список случаев, так и один случай.
+    """
     with open(file_path, 'r', encoding='utf-8') as f:
         data = json.load(f)
 
     if isinstance(data, list):
-        data = data[0]
+        return data
 
-    params = {key: data[key] for key in lve.PARAM_KEYS if key in data}
-
-    if not params:
-        raise ValueError("Файл %s не содержит валидных параметров." % file_path)
-
-    return {
-        'name': data.get('name', 'Из файла: ' + file_path),
-        'description': data.get('description', 'Параметры из файла ' + file_path),
-        'params': params
-    }
+    # Один случай — оборачиваем в список
+    return [data]
 
 
 if __name__ == '__main__':
@@ -185,8 +181,6 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(
         description="Курсовая работа: Модель Лотки-Вольтерра (Вариант №15)"
     )
-    parser.add_argument('input_file', type=str, nargs='?', default=None,
-                        help='Путь к JSON-файлу с параметрами (опционально)')
     parser.add_argument('--case', '-c', type=int, default=None,
                         help='Индекс случая (начиная с 0)')
     parser.add_argument('--case-name', type=str, default=None,
@@ -195,10 +189,11 @@ if __name__ == '__main__':
                         help='Показать список случаев')
     parser.add_argument('--interactive', '-i', action='store_true',
                         help='Интерактивный режим')
+    parser.add_argument('--input', '-f', type=str, default=None,
+                        help='Путь к JSON-файлу со случаями (опционально)')
     parser.add_argument('--no-show', action='store_true',
                         help='Не показывать графики на экране')
-    parser.add_argument('--input', type=str, default=None,
-                        help='Путь к JSON-файлу со случаями (опционально)')
+
     args = parser.parse_args()
 
     try:
@@ -211,9 +206,12 @@ if __name__ == '__main__':
     # Графики показываются по умолчанию, --no-show отключает
     show_on_screen = not args.no_show
 
+    # Путь к JSON-файлу со случаями (None = встроенные случаи)
+    json_path = args.input
+
     # Режим: показать список случаев
     if args.list_cases:
-        cases = lve.get_all_cases()
+        cases = lve.get_all_cases(json_path)
         print()
         print("ДОСТУПНЫЕ СЛУЧАИ (%d шт.):" % len(cases))
         print(lve.SEPARATOR_SHORT)
@@ -229,7 +227,7 @@ if __name__ == '__main__':
 
     # Режим: конкретный случай по индексу
     if args.case is not None:
-        cases = lve.get_all_cases()
+        cases = lve.get_all_cases(json_path)
         if 0 <= args.case < len(cases):
             case = cases[args.case]
             run_single_case(case, index=args.case,
@@ -243,7 +241,7 @@ if __name__ == '__main__':
     # Режим: конкретный случай по имени
     if args.case_name:
         try:
-            case = lve.get_case_by_name(args.case_name)
+            case = lve.get_case_by_name(args.case_name, json_path)
             run_single_case(case, index=0,
                             show_on_screen=show_on_screen)
         except KeyError as e:
@@ -251,19 +249,22 @@ if __name__ == '__main__':
             exit(1)
         exit(0)
 
-    # Режим: чтение параметров из входного файла
-    if args.input_file:
+    # Режим: загрузка случаев из JSON-файла
+    if json_path is not None:
         try:
-            case = load_case_from_file(args.input_file)
-            run_single_case(case, index=lve.USER_CASE_INDEX,
-                            show_on_screen=show_on_screen)
+            cases = load_cases_from_file(json_path)
+            print()
+            print("Загружено %d случаев из файла: %s" % (len(cases), json_path))
+            for i, case in enumerate(cases):
+                run_single_case(case, index=i,
+                                show_on_screen=show_on_screen)
         except (FileNotFoundError, ValueError, json.JSONDecodeError) as e:
             print("[ОШИБКА]", e)
             exit(1)
         exit(0)
 
-    # Режим по умолчанию: запустить все случаи
-    run_all_cases(show_on_screen=show_on_screen)
+    # Режим по умолчанию: запустить все встроенные случаи
+    run_all_cases(json_path=None, show_on_screen=show_on_screen)
 
     print()
     print(lve.SEPARATOR_LONG)
