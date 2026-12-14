@@ -17,41 +17,45 @@
 
 Установка
 
-    python -m pip install -e 
+    
+    git clone https://github.com/AleksandraSemyonova/lve.git
+    cd lve
+    python3 -m pip install --user . --break-system-packages
+
 
 Пример использования
 
 Запуск всех случаев:
 
-    python bin/lve
+    python3 -m lve
 
 Для запуска конкретного случая:
 
-    python bin/lve --case 0
+    python -m lve --case 0
 
 По имени случая:
 
-    python bin/lve --case-name "Равновесие"
+    python3 -m lve --case-name "Равновесие"
 
 Список всех случаев:
 
-    python bin/lve --list-cases
+    python3 -m lve --list-cases
 
 Интерактивный режим:
 
-    python bin/lve --interactive
+    python3 -m lve --interactive
 
 Показать все графики на экране:
 
-    python bin/lve --show-all
+    python3 -m lve --show-all
 
 Только сохранить, без показа:
 
-    python bin/lve --no-show
+    python3 -m lve --no-show
 
 Справка:
 
-    python bin/lve --help
+    python3 -m lve --help
 
 Дополнительно
 
