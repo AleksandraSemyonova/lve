@@ -12,9 +12,6 @@ setup(
     author='Semenova Aleksandra',
     author_email='AlexSergeevna1214@yandex.ru',
     description='Курсовая работа: Визуализация модели Лотки-Вольтерра',
-    package_data={
-        'tests': ['test_cases.json'],
-    },
     install_requires=['matplotlib'],
 )
 
