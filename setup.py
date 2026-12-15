@@ -5,7 +5,7 @@ from setuptools import setup, find_packages
 setup(
     name='lve',
     version='0.0.1',
-    packages=['lve']
+    packages=['lve'],
     scripts=['bin/lve'],
     url='https://github.com/AleksandraSemyonova/lve',
     license='Apache-2.0',
