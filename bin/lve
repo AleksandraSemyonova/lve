@@ -14,11 +14,11 @@ def print_banner():
     """Выводит баннер программы."""
     print()
     print("+" + lve.SEPARATOR_LONG + "+")
-    print("|     КУРСОВАЯ РАБОТА: МОДЕЛЬ ЛОТКИ-ВОЛЬТЕРРА            |")
-    print("|     Студент Семенова Александра                        |")
+    print("     КУРСОВАЯ РАБОТА: МОДЕЛЬ ЛОТКИ-ВОЛЬТЕРРА            ")
+    print("     Студент: Семенова Александра                       ")
     print("+" + lve.SEPARATOR_LONG + "+")
     print("Данная программа строит графики на основе решений однородных дифференциальных уравнений.")
-    print()
+    print("На выбор есть три случая и интерактивный режим.")
 
 
 def print_params(params):
@@ -279,7 +279,7 @@ if __name__ == '__main__':
             print("Загружено %d случаев из файла: %s" % (len(cases), json_path))
             print()
             try:
-                answer = input("Запустить все случаи? [Y/n]: ").strip().lower()
+                answer = input("Запустить все случаи? [Yes/No]: ").strip().lower()
             except (EOFError, KeyboardInterrupt):
                 answer = 'y'
 
@@ -294,7 +294,6 @@ if __name__ == '__main__':
             exit(1)
         exit(0)
 
-    # Режим по умолчанию: приветствие и запуск всех встроенных случаев
     cases = lve.get_all_cases(json_path=None)
     print_welcome(cases)
 
