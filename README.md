@@ -35,7 +35,7 @@
 
 Список всех случаев:
 
-    python3 -m lve --list-cases
+    lve --list-cases
 
 Интерактивный режим:
 
